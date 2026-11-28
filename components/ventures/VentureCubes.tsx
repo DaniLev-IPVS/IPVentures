@@ -16,12 +16,10 @@ import * as THREE from "three";
 import { ventures, type Venture } from "@/lib/content";
 import { makeStudioEnvTexture } from "@/components/hero/studioEnv";
 import { FILL, loadLockupTextures, makeHaloTexture, type Lockup, type MarkTextures } from "./markTexture";
-import { brandFonts } from "./fonts";
 
 /**
  * What floats inside each cube: the venture's mark with its wordmark stacked
- * underneath. Wordmarks that ship as live <text> are set here in their real
- * brand fonts (loaded by next/font) instead of rasterizing the SVG.
+ * underneath.
  */
 const LOCKUPS: Record<Venture["id"], Lockup> = {
   influity: {
@@ -31,29 +29,11 @@ const LOCKUPS: Record<Venture["id"], Lockup> = {
     wordmarkMaxHeight: 0.4,
     gap: 0.24,
   },
-  ipanimations: {
-    mark: { kind: "svg", url: "/ventures/ipanimations-mark-paper.svg" },
-    // "IP animations" with the brand's letter wave (from the official lockup).
-    wordmark: {
-      kind: "text",
-      text: "IPanimations",
-      font: brandFonts.grandstander,
-      weight: 800,
-      color: "#FFF6EA",
-      gaps: { 1: 0.23 },
-      offsets: [0, 0, 0, -0.125, -0.198, -0.125, 0, 0.125, 0.198, 0.125, 0, -0.125],
-    },
-    wordmarkWidth: 1.25,
-    wordmarkMaxHeight: 0.42,
-    gap: 0.22,
-  },
-  ipstudios: {
-    mark: { kind: "text", text: "IP", font: brandFonts.dmSerif, weight: 400, color: "#ff2d5e", tracking: -0.04 },
-    wordmark: { kind: "text", text: "STUDIOS", font: brandFonts.archivo, weight: 600, color: "#f4e8dd", tracking: 0.32 },
-    wordmarkWidth: 1.25,
-    wordmarkMaxHeight: 0.3,
-    gap: 0.18,
-  },
+  // Full lockups baked to PNG (wordmarks set in Grandstander, DM Serif Display
+  // and Archivo). Drawing them from webfonts in a canvas left both cubes empty
+  // on phones, so they no longer depend on fonts at all.
+  ipanimations: { mark: { kind: "img", url: "/ventures/ipanimations-lockup.png" } },
+  ipstudios: { mark: { kind: "img", url: "/ventures/ipstudios-lockup.png" } },
 };
 
 // Reflection strength of the studio on the glass: spinning, facing you, and

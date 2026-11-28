@@ -9,9 +9,10 @@ export type MarkTextures = {
   aspect: number;
 };
 
-/** One piece of a lockup: an SVG file, or a line of text set in a loaded webfont. */
+/** One piece of a lockup: an SVG file, a raster image, or a line of text set in a loaded webfont. */
 export type Piece =
   | { kind: "svg"; url: string }
+  | { kind: "img"; url: string }
   | {
       kind: "text";
       text: string;
@@ -142,7 +143,24 @@ async function rasterText(p: Extract<Piece, { kind: "text" }>): Promise<HTMLCanv
   return cropToInk(c);
 }
 
-const rasterPiece = (p: Piece) => (p.kind === "svg" ? rasterSvg(p.url) : rasterText(p));
+/** A PNG/WebP drawn as is, cropped to its ink. */
+async function rasterImg(url: string): Promise<HTMLCanvasElement> {
+  const img = new Image();
+  img.decoding = "async";
+  await new Promise<void>((resolve, reject) => {
+    img.onload = () => resolve();
+    img.onerror = () => reject(new Error(`Could not load ${url}`));
+    img.src = url;
+  });
+  const c = document.createElement("canvas");
+  c.width = img.naturalWidth;
+  c.height = img.naturalHeight;
+  c.getContext("2d")!.drawImage(img, 0, 0);
+  return cropToInk(c);
+}
+
+const rasterPiece = (p: Piece) =>
+  p.kind === "svg" ? rasterSvg(p.url) : p.kind === "img" ? rasterImg(p.url) : rasterText(p);
 
 /** Mark on top, wordmark centred underneath. */
 function stack(top: HTMLCanvasElement, bottom: HTMLCanvasElement, l: Lockup): HTMLCanvasElement {
